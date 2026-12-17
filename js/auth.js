@@ -1,0 +1,23 @@
+const users=()=>S.get('spai_users',[]);
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const enc=p=>btoa(unescape(encodeURIComponent(p)));// demo only, NOT real security
+const say=(f,t,c)=>{const m=$('.msg',f);m.textContent=t;m.className='msg '+c};
+$('#burger').onclick=()=>$('.links').classList.toggle('open');
+$('#regForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=n=>f[n].value.trim(),em=v('email').toLowerCase();
+if(v('fullname').length<2)return say(f,'Enter your full name.','err');
+if(!validEmail(em))return say(f,'Enter a valid email address, like name@example.com.','err');
+if(f.password.value.length<6)return say(f,'Use a password with at least 6 characters.','err');
+if(f.password.value!==f.confirm.value)return say(f,'Passwords do not match.','err');
+if(users().some(u=>u.email===em))return say(f,'This email is already registered. Log in instead.','err');
+S.set('spai_users',[...users(),{name:v('fullname'),email:em,pass:enc(f.password.value)}]);f.reset();
+$('#loginForm').email.value=em;say(f,'Account created. Log in with your new details.','ok')});
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,em=f.email.value.trim().toLowerCase();
+if(!em||!f.password.value)return say(f,'Enter your email and password.','err');
+if(!validEmail(em))return say(f,'Enter a valid email address.','err');
+const u=users().find(u=>u.email===em&&u.pass===enc(f.password.value));
+if(!u)return say(f,'Email or password is incorrect.','err');
+(f.remember.checked?localStorage:sessionStorage).setItem('spai_s',JSON.stringify({name:u.name,email:u.email}));
+say(f,'Login successful. Opening your dashboard...','ok');setTimeout(()=>location.href='dashboard.html',600)});
+$('#forgot').onclick=e=>{e.preventDefault();toast('Demo app: no email is sent. Register a new account or use the demo login.','warn')};
+$('#demo').onclick=e=>{e.preventDefault();if(!users().some(u=>u.email==='demo@student.com'))S.set('spai_users',[...users(),{name:'Demo Student',email:'demo@student.com',pass:enc('demo123')}]);
+const f=$('#loginForm');f.email.value='demo@student.com';f.password.value='demo123';say(f,'Demo details filled in. Press Login.','ok')};
